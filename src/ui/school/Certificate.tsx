@@ -67,9 +67,16 @@ export function CertOverlay({ level, onClose }: { level: string; onClose: () => 
   const saved = useStore((s) => s.certNames[level]);
   const [name, setName] = useState(saved ?? useStore.getState().settings.name ?? '');
   const ref = useRef<HTMLCanvasElement>(null);
+  const [png, setPng] = useState('');
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   useEffect(() => {
-    if (ref.current) draw(ref.current, l.name, name, date);
+    if (!ref.current) return;
+    draw(ref.current, l.name, name, date);
+    try {
+      setPng(ref.current.toDataURL('image/png'));
+    } catch {
+      setPng('');
+    }
   }, [name, l, date]);
   const download = () => {
     const c = ref.current;
@@ -89,7 +96,9 @@ export function CertOverlay({ level, onClose }: { level: string; onClose: () => 
           <span>Name on the certificate</span>
           <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
         </label>
-        <canvas ref={ref} className="cert-canvas" role="img" aria-label={`Certificate: ${name} — ${l.name}`} />
+        <canvas ref={ref} className="cert-canvas" hidden={!!png} role="img" aria-label={`Certificate: ${name}, ${l.name}`} />
+        {png && <img className="cert-canvas" src={png} alt={`Certificate: ${name}, ${l.name}`} />}
+        <p className="muted small">If the download does not start, right-click or long-press the certificate and save the image.</p>
         <div className="reader-nav">
           <button className="btn" onClick={onClose}>
             Close

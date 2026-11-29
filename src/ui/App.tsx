@@ -9,7 +9,7 @@ import { School } from './school/School';
 import { BookOverlay } from './school/Handbook';
 import { QuizOverlay } from './school/Quiz';
 import { CertOverlay } from './school/Certificate';
-import { HelpOverlay } from './Help';
+import { HelpOverlay, ConfirmOverlay } from './Help';
 
 const PlugViewer = lazy(() => import('./plugs/PlugViewer'));
 
@@ -60,6 +60,7 @@ export function App() {
       {overlay?.kind === 'quiz' && <QuizOverlay level={overlay.level} onClose={close} />}
       {overlay?.kind === 'cert' && <CertOverlay level={overlay.level} onClose={close} />}
       {overlay?.kind === 'help' && <HelpOverlay onClose={close} />}
+      {overlay?.kind === 'confirm' && <ConfirmOverlay title={overlay.title} body={overlay.body} ok={overlay.ok} run={overlay.run} onClose={close} />}
       {toast && (
         <div className="toast" role="status" key={toast.id}>
           {toast.text}

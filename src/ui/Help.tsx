@@ -1,6 +1,31 @@
 import { Modal } from './common';
 import { useStore } from '../state/store';
 
+export function ConfirmOverlay({ title, body, ok, run, onClose }: { title: string; body: string; ok: string; run: () => void; onClose: () => void }) {
+  return (
+    <Modal onClose={onClose} label={title}>
+      <div className="reader">
+        <h2 className="reader-title">{title}</h2>
+        <p>{body}</p>
+        <div className="reader-nav">
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="btn primary"
+            onClick={() => {
+              onClose();
+              run();
+            }}
+          >
+            {ok}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 export function HelpOverlay({ onClose }: { onClose: () => void }) {
   return (
     <Modal onClose={onClose} label="How CarTune works">
@@ -35,9 +60,15 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
         <div className="reader-nav">
           <button
             className="link"
-            onClick={() => {
-              if (confirm('Clear all stars, quiz results and saved tunes on this device?')) useStore.getState().resetProgress();
-            }}
+            onClick={() =>
+              useStore.getState().openOverlay({
+                kind: 'confirm',
+                title: 'Clear your progress?',
+                body: 'All stars, quiz results, certificates and saved tunes on this device are deleted. This cannot be undone.',
+                ok: 'Clear progress',
+                run: () => useStore.getState().resetProgress(),
+              })
+            }
           >
             Clear my progress
           </button>

@@ -17,7 +17,8 @@ export type Overlay =
   | { kind: 'book'; book: string; page: number }
   | { kind: 'quiz'; level: string }
   | { kind: 'cert'; level: string }
-  | { kind: 'help' };
+  | { kind: 'help' }
+  | { kind: 'confirm'; title: string; body: string; ok: string; run: () => void };
 
 export interface CoachState {
   stepIdx: number;

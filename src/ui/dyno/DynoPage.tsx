@@ -10,7 +10,7 @@ export function DynoPage() {
   const car = useStore((s) => s.car);
   const mission = useStore((s) => s.mission);
   const stars = useStore((s) => s.progress[s.missionId]?.stars ?? 0);
-  const { setView, loadMission } = useStore.getState();
+  const { setView, loadMission, openOverlay } = useStore.getState();
   return (
     <div className="dyno-page">
       <div className="col col-left">
@@ -31,9 +31,15 @@ export function DynoPage() {
             </button>
             <button
               className="link"
-              onClick={() => {
-                if (confirm('Start this job again from the beginning? Your changes to this job will be lost.')) loadMission(mission.id, true);
-              }}
+              onClick={() =>
+                openOverlay({
+                  kind: 'confirm',
+                  title: 'Start this job over?',
+                  body: 'The maps, parts, engine and lesson steps go back to how this job starts. Your stars stay.',
+                  ok: 'Start over',
+                  run: () => loadMission(mission.id, true),
+                })
+              }
             >
               Start over
             </button>
